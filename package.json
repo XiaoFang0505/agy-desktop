@@ -1,0 +1,25 @@
+{
+  "name": "agy-desktop",
+  "version": "1.0.0",
+  "description": "Unified Antigravity desktop suite combining Obsidian Prism optical themes & spring motion with agy-capsule real-time context, quota, effort bar, and workspace telemetry.",
+  "license": "GPL-3.0-only",
+  "private": false,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "antigravity",
+    "desktop",
+    "theme",
+    "optical-ui",
+    "telemetry",
+    "context-window",
+    "gpl-3.0"
+  ],
+  "scripts": {
+    "build:theme": "node plugin/sidecars/agy_desktop/theme/build.js",
+    "test": "node --test test/verify.test.mjs",
+    "theme:inject": "node plugin/sidecars/agy_desktop/theme/inject.js",
+    "theme:remove": "node plugin/sidecars/agy_desktop/theme/remove.js"
+  }
+}

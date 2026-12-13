@@ -1,0 +1,92 @@
+agy-desktop — Unified Antigravity Optical Theme, Motion & Telemetry Suite
+Derivative Work Modified Date: 2026-12-13
+License: GNU General Public License v3.0 (GPL-3.0-only)
+
+================================================================================
+0. COMBINED DERIVATIVE WORK & MODIFICATION NOTICE (GPL-3.0 Section 5(a))
+================================================================================
+
+`agy-desktop` is an unofficial, standalone combined derivative work that unites:
+  1. Visual Theme & Motion System (Feature #1) extracted from:
+     - Obsidian Prism (RMvdesi/obsidian-prism, GPL-3.0-only)
+  2. Real-time Context, Quota, Effort Bar, Sidebar & Workspace Telemetry from:
+     - agy-capsule (Lumidarin/agy-capsule, MIT License — GPL-3.0 compatible)
+
+Modification Summary (2026-12-13):
+  - Integrated the Feature #1 Visual Theme & Motion System (4 dark/daylight themes,
+    Smoked Obsidian surfaces, damped-spring physics, 5-step ink streaming, 300Hz
+    optical rim/aura, iframe theme sync, and bilingual zh-CN/en Appearance Drawer)
+    directly into the native Antigravity sidecar lifecycle (`server.mjs` +
+    `theme_injector.mjs`).
+  - Migrated plugin identity and local config directory to `agy-desktop`
+    (`~/.gemini/config/agy-desktop/`) and added cross-platform Windows & macOS/Linux
+    installers, updaters, uninstallers, and CDP setup helpers.
+  - This project is NOT an official release of RMvdesi/obsidian-prism or
+    Lumidarin/agy-capsule, and is not affiliated with or endorsed by Google LLC.
+
+================================================================================
+1. PRESERVED UPSTREAM NOTICE — RMvdesi/obsidian-prism
+================================================================================
+
+Obsidian Prism (黑曜棱镜) — Optical UI, Motion & Thought Suite for Antigravity
+Copyright (C) 2026 RMvdesi (https://github.com/RMvdesi/obsidian-prism)
+
+--------------------------------------------------------------------------------
+1. PRIMARY LICENSE & DOWNSTREAM DERIVATIVE OBLIGATIONS (GPL-3.0 + Section 7)
+--------------------------------------------------------------------------------
+
+Obsidian Prism as a unified work and all original modules authored for this
+project are licensed under the GNU General Public License v3.0 (GPL-3.0-only).
+See the `LICENSE` file in the root directory for the full license text.
+
+Pursuant to Sections 4, 5, and 7 of the GNU General Public License v3.0, any
+person or entity distributing copies, modified versions, ports, repackaged
+installers, or derivative works based on Obsidian Prism MUST comply with all of
+the following conditions:
+
+  (a) Copyleft / Open-Source Reciprocity (Sections 5 & 6):
+      Any modified or derivative work distributed in source, bundled script, or
+      binary installer form MUST be licensed as a whole at no charge under the
+      GNU General Public License v3.0, with complete corresponding source code
+      made publicly accessible. Closed-source repackaging or proprietary
+      redistribution is strictly prohibited.
+
+  (b) Preservation of Legal & Attribution Notices (Section 7(b)):
+      You MUST retain all copyright notices, this `NOTICE` file, the
+      `THIRD_PARTY_NOTICES.md` file, and visible attribution crediting the
+      original project and author:
+        - Project: Obsidian Prism
+        - Author:  RMvdesi
+        - Source:  https://github.com/RMvdesi/obsidian-prism
+      If the derivative work includes an interactive settings or "About" UI
+      where legal notices or credits are displayed, equivalent attribution to
+      Obsidian Prism (RMvdesi) and its upstream contributors MUST be preserved.
+
+  (c) Prominent Modification Marking & Non-Endorsement (Sections 5(a), 7(c)-(e)):
+      Modified files and derivative distributions MUST carry prominent notices
+      stating that you changed the files and the date of modification. You may
+      NOT use the name "Obsidian Prism" or the author handle "RMvdesi" to
+      endorse or promote derived products or misrepresent modified versions as
+      official releases without prior written permission.
+
+--------------------------------------------------------------------------------
+2. ABSORBED UPSTREAM OPEN-SOURCE COMPONENTS (MIT LICENSE — GPL-3.0 COMPATIBLE)
+--------------------------------------------------------------------------------
+
+  - Lumidarin/agy-capsule (https://github.com/Lumidarin/agy-capsule)
+    MIT License (compatible with GPL-3.0-only) — unified sidecar telemetry,
+    composer footer capsules, effort slider, sidebar stats, and workspace tools
+  - 0DNANCY/agy-claude-style (https://github.com/0DNANCY/agy-claude-style)
+    Copyright (c) 2026 0DNANCY — MIT License (compatible with GPL-3.0-only)
+  - LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider
+    Copyright (c) 2026 月上寒 / LLYSH-HANNARI — MIT License (compatible with GPL-3.0-only)
+  - wycocoyu/agy-context-dashboard (https://github.com/wycocoyu/agy-context-dashboard)
+    MIT License (usage history activity map concept reference)
+
+--------------------------------------------------------------------------------
+3. NON-AFFILIATION DISCLAIMER
+--------------------------------------------------------------------------------
+
+`agy-desktop` is an independent open-source project and is not affiliated with
+or endorsed by Google LLC. "Antigravity" and "Google" are trademarks or product
+names of Google LLC, referenced solely to describe compatibility.

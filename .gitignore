@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+*.pid
+backups/
+plugin/sidecars/agy_desktop/theme/config.json
+.update-in-progress

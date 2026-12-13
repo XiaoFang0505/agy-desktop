@@ -1,0 +1,7 @@
+{
+  "name": "agy-desktop",
+  "displayName": "agy-desktop",
+  "version": "1.0.0",
+  "description": "Unified Antigravity desktop suite combining Obsidian Prism optical themes & spring motion with agy-capsule real-time context, quota, effort bar, and workspace telemetry (GPL-3.0-only).",
+  "logo": "logo.svg"
+}

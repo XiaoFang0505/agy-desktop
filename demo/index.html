@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>agy-desktop — Theme &amp; Motion Local Preview</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+    .demo-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border, #ffffff18); background: var(--sidebar, #09090b); }
+    .demo-main { flex: 1; display: grid; grid-template-columns: 240px 1fr; min-height: 0; }
+    .demo-sb { padding: 12px; border-right: 1px solid var(--border, #ffffff18); background: var(--sidebar, #09090b); display: flex; flex-direction: column; gap: 6px; }
+    .demo-conv { padding: 24px; display: flex; flex-direction: column; gap: 16px; max-width: 780px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+    .demo-msg { padding: 12px 16px; border-radius: 12px; }
+    .demo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .demo-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border, #ffffff24); background: var(--card, #141418); color: var(--foreground, #f2f2f5); cursor: pointer; font-size: 12px; }
+  </style>
+</head>
+<body class="theme-standalone theme-dark">
+  <header class="demo-bar">
+    <strong>agy-desktop — Theme &amp; Motion Local Preview (GPL-3.0)</strong>
+    <div data-testid="pane-titlebar-toolbar" style="display:flex;align-items:center;gap:6px;">
+      <button class="demo-btn" type="button" onclick="window.__agPrism?.openAppearance?.()">Open Appearance Drawer</button>
+    </div>
+  </header>
+  <div class="demo-main agy-shell">
+    <aside class="demo-sb" data-testid="sidebar-split">
+      <div>
+        <div data-testid="conversation-row-sidebar" data-selected="true">Obsidian Dark Preview</div>
+        <div data-testid="conversation-row-sidebar">Warm Charcoal Check</div>
+        <div data-testid="conversation-row-sidebar">Daylight Crystal &amp; Alabaster</div>
+      </div>
+    </aside>
+    <main class="demo-conv" data-testid="conversation-view">
+      <div class="demo-actions">
+        <button class="demo-btn" onclick="window.__agPrism?.sync({themeOverride:'dark',palette:'obsidian'})">Obsidian Dark</button>
+        <button class="demo-btn" onclick="window.__agPrism?.sync({themeOverride:'dark',palette:'warm'})">Warm Charcoal</button>
+        <button class="demo-btn" onclick="window.__agPrism?.sync({themeOverride:'light',palette:'obsidian',lightPreset:'crystal'})">Daylight Crystal</button>
+        <button class="demo-btn" onclick="window.__agPrism?.sync({themeOverride:'light',palette:'obsidian',lightPreset:'alabaster'})">Warm Alabaster</button>
+      </div>
+      <div data-testid="user-message-bubble">Show me a smoked obsidian surface with JetBrains Mono ligatures (<code>=&gt; !== ===</code>).</div>
+      <div data-testid="agent-response">
+        <p>This local preview exercises Feature #1 (4 themes, optical prism rim, damped springs, code fonts &amp; ligatures, and the Shadow DOM Appearance Drawer) without connecting to Antigravity.</p>
+        <pre><code>const spring = (x, v, k = 420, c = 30) =&gt; ({ a: -k * x - c * v, ok: x !== 0 });</code></pre>
+      </div>
+      <div data-testid="agent-input-box">
+        <div class="surface-composer-card" style="padding:12px;">
+          <div class="relative w-full">
+            <div data-lexical-editor="true" contenteditable="true" style="outline:none;">Hover over this composer card to preview the 300Hz GPU optical prism rim...</div>
+          </div>
+          <div class="agy-composer-footer">
+            <div><button data-testid="model-selector-trigger" type="button">Gemini 2.5 Pro</button></div>
+            <div><button data-testid="send-button" type="button" aria-label="Send"></button></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="../plugin/sidecars/agy_desktop/theme/dist/obsidian-prism-theme.bundle.js"></script>
+</body>
+</html>
