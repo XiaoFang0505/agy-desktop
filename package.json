@@ -20,6 +20,8 @@
     "build:theme": "node plugin/sidecars/agy_desktop/theme/build.js",
     "test": "node --test test/verify.test.mjs",
     "theme:inject": "node plugin/sidecars/agy_desktop/theme/inject.js",
-    "theme:remove": "node plugin/sidecars/agy_desktop/theme/remove.js"
+    "theme:remove": "node plugin/sidecars/agy_desktop/theme/remove.js",
+    "translate-chinese:inject": "node plugin/sidecars/agy_desktop/translate_chinese/inject.js",
+    "translate-chinese:remove": "node plugin/sidecars/agy_desktop/translate_chinese/remove.js"
   }
 }

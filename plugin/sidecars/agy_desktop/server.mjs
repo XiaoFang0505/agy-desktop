@@ -30,6 +30,7 @@ import { createQuotaExporter } from './quota_export.mjs';
 import { createResetFeed } from './gemini_resets.mjs';
 import { createSshCdpBridge } from './ssh_cdp_bridge.mjs';
 import { startThemeInjector } from './theme_injector.mjs';
+import { startTranslateChineseInjector } from './translate_chinese_injector.mjs';
 
 const SIDECAR_STARTED_AT = Date.now();
 const LAUNCH_WARMUP_GRACE_MS = 1800;
@@ -718,6 +719,7 @@ const isMain = (() => {
 if (isMain) installEpipeGuard();
 let deckInjector = null;
 let themeInjector = null;
+let translateChineseInjector = null;
 let desktopPet = null;
 let sshBridge = null;
 let petPanelContext = null;
@@ -892,6 +894,7 @@ export async function startPanel(loadSdk = () => import('sidecar_sdk'), env = pr
     void sshBridge?.sync?.();
     void deckInjector?.tick?.();
     void themeInjector?.sync?.();
+    void translateChineseInjector?.sync?.();
     return prefs;
   }, 'POST');
   app.api('/api/theme/config', (data) => {
@@ -982,6 +985,10 @@ if (isMain && (process.env.ANTIGRAVITY_LS_ADDRESS || process.env.ANTIGRAVITY_SID
     getEnabled: () => settingsStore.read().prismThemeEnabled !== false,
   });
   void themeInjector.tick();
+  translateChineseInjector = startTranslateChineseInjector({
+    getEnabled: () => settingsStore.read().translateChineseEnabled === true,
+  });
+  void translateChineseInjector.tick();
   sshBridge = createSshCdpBridge({
     productRoots: conversationDirs.map(dir => dirname(dir)),
     getPrefs: () => settingsStore.read(),
@@ -1028,6 +1035,7 @@ if (isMain && (process.env.ANTIGRAVITY_LS_ADDRESS || process.env.ANTIGRAVITY_SID
       await Promise.all([
         injector.stop(),
         themeInjector?.stop?.({ remove: reason !== 'plugin files changed' }),
+        translateChineseInjector?.stop?.({ remove: reason !== 'plugin files changed' }),
         sshBridge?.stop?.(),
       ]);
     } finally { process.exit(0); }

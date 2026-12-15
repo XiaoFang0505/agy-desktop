@@ -46,7 +46,18 @@ As a combined work, **`agy-desktop`** is licensed as a whole under the **GNU Gen
 - **Original License**: MIT License (compatible with `GPL-3.0-only`)
 - **Scope**: Effort slider engine and classic Codex/Claude slider styles & motion curves.
 
-### 1.5 Design & Inspiration Credits
+### 1.5 `antigravity-cn-community/Antigravity-Chinese-Localization` & `elviscjn-cjn/antigravity-context-viewer` (`MIT`)
+- **Repositories**:
+  - <https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization>
+  - <https://github.com/elviscjn-cjn/antigravity-context-viewer>
+- **Copyright**:
+  - `Copyright (c) 2026 aabbWei`
+  - `Copyright (c) 2026 antigravity-cn-community contributors`
+  - `Copyright (c) 2026 Antigravity Context Viewer Contributors`
+- **Original License**: MIT License (compatible with `GPL-3.0-only`)
+- **Scope in `agy-desktop`**: Simplified Chinese UI dictionary (`zh-CN.json`), dynamic pattern rules, self-heal mappings, and lowercase path-segment safety guards incorporated into `translate_chinese`.
+
+### 1.6 Design & Inspiration Credits
 - `Nwflower/dsh-claude-style` — minimalist typography & warm editorial surface aesthetics
 - `Microqian2th/dsh-codex-effort-slider` — starfield track, detent snapping, and damped motion curves
 - `mobius/dsh-performance-slider` — performance tier slider patterns
@@ -61,6 +72,8 @@ MIT License
 Copyright (c) 2026 Lumidarin / agy-capsule contributors
 Copyright (c) 2026 0DNANCY (agy-claude-style)
 Copyright (c) 2026 月上寒 / LLYSH-HANNARI (antigravity-Codex-Claude-effort-slider)
+Copyright (c) 2026 aabbWei & antigravity-cn-community contributors (Antigravity-Chinese-Localization)
+Copyright (c) 2026 Antigravity Context Viewer Contributors (antigravity-context-viewer)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

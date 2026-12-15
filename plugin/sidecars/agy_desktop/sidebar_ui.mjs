@@ -6,7 +6,7 @@ import { createMotionThemes } from './motion_themes.mjs';
 import { createVersionPanel } from './version_ui.mjs';
 import { BUBBLE_COLOR_PRESETS } from './bubble_colors.mjs';
 
-export const PANEL_VERSION = 187;
+export const PANEL_VERSION = 188;
 const presentation = createPresentation();
 
 const PV_SVG = {
@@ -1402,8 +1402,10 @@ export function createSidebarHtml({ version: CURRENT_VERSION, releasesUrl: RELEA
       ['zh-CN', '', '简'],
       ['zh-TW', '', '繁'],
     ], { helpId: 'language-scope', tip: 'languageScopeNote' })}
+    ${!ide ? renderCheckCard({ id: 'setting-translate-chinese', helpId: 'translate-chinese', key: 'translateChineseEnabled', tip: 'translateChineseTip', checked: DEFAULT_SETTINGS.translateChineseEnabled }) : ''}
 
     <div class="settings-scope" data-settings-scope="appearance" data-i18n="appearanceSection"></div>
+    ${!ide ? renderCheckCard({ id: 'setting-prism-theme', helpId: 'prism-theme', key: 'prismThemeEnabled', tip: 'prismThemeTip', checked: DEFAULT_SETTINGS.prismThemeEnabled }) : ''}
     <div class="setting-card" data-setting-card="themeColor">
       <div class="setting-head">
         <span class="setting-label" data-i18n="themeColor"></span>

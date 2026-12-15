@@ -82,6 +82,16 @@ the following conditions:
     Copyright (c) 2026 月上寒 / LLYSH-HANNARI — MIT License (compatible with GPL-3.0-only)
   - wycocoyu/agy-context-dashboard (https://github.com/wycocoyu/agy-context-dashboard)
     MIT License (usage history activity map concept reference)
+  - antigravity-cn-community/Antigravity-Chinese-Localization
+    (https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)
+    Copyright (c) 2026 aabbWei & antigravity-cn-community contributors —
+    MIT License (compatible with GPL-3.0-only; Simplified Chinese UI dictionary
+    and dynamic pattern rules used in `translate_chinese`)
+  - elviscjn-cjn/antigravity-context-viewer
+    (https://github.com/elviscjn-cjn/antigravity-context-viewer)
+    Copyright (c) 2026 Antigravity Context Viewer Contributors —
+    MIT License (compatible with GPL-3.0-only; lowercase path guard and
+    self-heal localization reference)
 
 --------------------------------------------------------------------------------
 3. NON-AFFILIATION DISCLAIMER

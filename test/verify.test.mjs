@@ -81,8 +81,12 @@ test('3. Syntax, build & config-migration gate across theme and sidecar modules'
   const summary = buildDist();
   assert.ok(summary.bundleBytes > 100000);
   const bundlePath = path.join(THEME_DIR, 'dist', 'obsidian-prism-theme.bundle.js');
+  const cssPath = path.join(THEME_DIR, 'dist', 'obsidian-prism-theme.min.css');
   const bundle = fs.readFileSync(bundlePath, 'utf8');
+  const minCss = fs.readFileSync(cssPath, 'utf8');
   assert.doesNotThrow(() => new vm.Script(bundle, { filename: 'obsidian-prism-theme.bundle.js' }));
+  assert.match(minCss, /\[data-testid="model-selector-trigger"\]>span:not\(\[data-testid="model-selector-icon"\]\)\{[^}]*overflow-x:clip!important;overflow-y:visible!important;text-box-trim:none!important/);
+  assert.match(minCss, /\[data-testid="permissions-selector-trigger"\]>span\{[^}]*overflow-x:clip;overflow-y:visible;text-box-trim:none!important/);
 
   const mjsFiles = fs.readdirSync(SIDECAR_DIR).filter((n) => n.endsWith('.mjs')).sort();
   assert.ok(mjsFiles.includes('server.mjs'));
@@ -93,14 +97,17 @@ test('3. Syntax, build & config-migration gate across theme and sidecar modules'
 
   const settingsMod = await import(pathToFileURL(path.join(SIDECAR_DIR, 'settings.mjs')).href);
   assert.equal(settingsMod.DEFAULT_SETTINGS.prismThemeEnabled, true);
+  assert.equal(settingsMod.DEFAULT_SETTINGS.translateChineseEnabled, false);
   assert.equal(settingsMod.DEFAULT_SETTINGS.notifyUpdates, false);
 
   const tmpSettings = path.join(os.tmpdir(), `agy-desktop-settings-${process.pid}-${Date.now()}.json`);
   try {
     const store = settingsMod.createSettingsStore(tmpSettings);
     assert.equal(store.read().prismThemeEnabled, true);
-    const updated = store.update({ prismThemeEnabled: false });
+    assert.equal(store.read().translateChineseEnabled, false);
+    const updated = store.update({ prismThemeEnabled: false, translateChineseEnabled: true });
     assert.equal(updated.prismThemeEnabled, false);
+    assert.equal(updated.translateChineseEnabled, true);
   } finally {
     fs.rmSync(tmpSettings, { force: true });
   }
@@ -439,5 +446,298 @@ test('6. Cross-platform installer & helper scripts gate (Windows .bat + macOS/Li
     } else {
       assert.ok(content.includes('--remote-debugging-port=0'), 'enable-cdp.bat must configure --remote-debugging-port=0');
     }
+  }
+});
+
+test('7. translate_chinese runtime DOM translation, pruning, custom overrides & lossless restore', async () => {
+  const TRANSLATE_DIR = path.join(SIDECAR_DIR, 'translate_chinese');
+  const tcBuilder = require(path.join(TRANSLATE_DIR, 'builder.cjs'));
+
+  const dict = tcBuilder.loadDictionary('zh-CN');
+  assert.ok(dict.entryCount >= 6000, `Expected at least 6000 zh-CN entries, got ${dict.entryCount}`);
+  assert.ok(dict.patternCount >= 300, `Expected at least 300 zh-CN pattern rules, got ${dict.patternCount}`);
+
+  const injectExpr = tcBuilder.buildInjectExpression({
+    locale: 'zh-CN',
+    customOverrides: {
+      'Custom Label': '自定义标签',
+      'Settings': '', // empty string explicitly suppresses translation
+    },
+  });
+  const refreshExpr = tcBuilder.buildRefreshExpression({ locale: 'zh-CN', customOverrides: {} });
+  assert.doesNotThrow(() => new vm.Script(injectExpr, { filename: 'translate-chinese.inject.js' }));
+  assert.doesNotThrow(() => new vm.Script(refreshExpr, { filename: 'translate-chinese.refresh.js' }));
+  assert.doesNotThrow(() => new vm.Script(tcBuilder.REMOVE_EXPRESSION, { filename: 'translate-chinese.remove.js' }));
+
+  // Build minimal DOM tree supporting Text nodes (nodeType=3) & Element nodes (nodeType=1)
+  function makeText(text) {
+    return { nodeType: 3, nodeValue: String(text), parentNode: null, parentElement: null, isConnected: true };
+  }
+  function makeEl(tagName = 'div', attrsObj = {}) {
+    const attrs = new Map(Object.entries(attrsObj));
+    const childNodes = [];
+    const el = {
+      nodeType: 1,
+      tagName: tagName.toUpperCase(),
+      id: attrs.get('id') || '',
+      className: attrs.get('class') || '',
+      isContentEditable: attrs.get('contenteditable') === 'true',
+      parentNode: null,
+      parentElement: null,
+      childNodes,
+      children: childNodes,
+      isConnected: true,
+      getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+      hasAttribute(k) { return attrs.has(k); },
+      setAttribute(k, v) { attrs.set(k, String(v)); if (k === 'id') el.id = String(v); if (k === 'class') el.className = String(v); },
+      removeAttribute(k) { attrs.delete(k); },
+      appendChild(ch) {
+        ch.parentNode = el;
+        ch.parentElement = el;
+        childNodes.push(ch);
+        return ch;
+      },
+    };
+    return el;
+  }
+
+  const htmlEl = makeEl('html');
+  const bodyEl = makeEl('body');
+  htmlEl.appendChild(bodyEl);
+
+  const btnNewChat = makeEl('button');
+  const txtNewChat = makeText('  New conversation  ');
+  btnNewChat.appendChild(txtNewChat);
+
+  const btnSettings = makeEl('button');
+  const txtSettings = makeText('Settings');
+  btnSettings.appendChild(txtSettings);
+
+  const btnCustom = makeEl('button');
+  const txtCustom = makeText('Custom Label');
+  btnCustom.appendChild(txtCustom);
+
+  const spanThought = makeEl('span');
+  const txtThought = makeText('Thought for 12s');
+  spanThought.appendChild(txtThought);
+
+  const spanChanged = makeEl('span');
+  const txtChanged = makeText('3 files changed');
+  spanChanged.appendChild(txtChanged);
+
+  const spanUntranslated = makeEl('span');
+  const txtUntranslated = makeText('Some Unmapped Panel Header');
+  spanUntranslated.appendChild(txtUntranslated);
+
+  // Settings dialog items (including long descriptions > 100 chars) & lowercase path guard
+  const spanAppTitle = makeEl('h2');
+  const txtAppTitle = makeText('Application');
+  spanAppTitle.appendChild(txtAppTitle);
+
+  const spanPreventSleep = makeEl('span');
+  const txtPreventSleep = makeText('Prevent sleep');
+  spanPreventSleep.appendChild(txtPreventSleep);
+
+  const spanKeepMenuDesc = makeEl('p');
+  const txtKeepMenuDesc = makeText('Keep the app accessible from the menu bar and running in the background when all windows are closed.');
+  spanKeepMenuDesc.appendChild(txtKeepMenuDesc);
+
+  const spanLowerDir = makeEl('span');
+  const txtLowerDir = makeText('apps');
+  spanLowerDir.appendChild(txtLowerDir);
+
+  const inputBox = makeEl('input', { placeholder: 'Search settings', 'aria-label': 'Send' });
+
+  // Regions that MUST be skipped
+  const codeBlock = makeEl('code');
+  const txtCode = makeText('New conversation');
+  codeBlock.appendChild(txtCode);
+
+  const markdownWrap = makeEl('div', { class: 'markdown-body' });
+  const txtMd = makeText('Settings');
+  markdownWrap.appendChild(txtMd);
+
+  const plannerResp = makeEl('div', { 'data-testid': 'planner-response-text' });
+  const txtResp = makeText('Accept all');
+  plannerResp.appendChild(txtResp);
+
+  const capsuleHost = makeEl('div', { 'data-agy-capsule-main': '' });
+  const txtCapsule = makeText('New conversation');
+  capsuleHost.appendChild(txtCapsule);
+
+  const editableDiv = makeEl('div', { contenteditable: 'true' });
+  const txtEditable = makeText('Cancel');
+  editableDiv.appendChild(txtEditable);
+
+  for (const n of [btnNewChat, btnSettings, btnCustom, spanThought, spanChanged, spanUntranslated, spanAppTitle, spanPreventSleep, spanKeepMenuDesc, spanLowerDir, inputBox, codeBlock, markdownWrap, plannerResp, capsuleHost, editableDiv]) {
+    bodyEl.appendChild(n);
+  }
+
+  const doc = {
+    documentElement: htmlEl,
+    body: bodyEl,
+    title: 'Antigravity',
+    addEventListener() {},
+  };
+  const win = {
+    document: doc,
+    location: { href: 'vscode-file://vscode-app/index.html' },
+    performance: { now: () => Date.now() },
+    setTimeout,
+    clearTimeout,
+    console,
+  };
+  win.window = win;
+  win.globalThis = win;
+
+  const ctx = vm.createContext(win);
+  const bootRes = vm.runInContext(injectExpr, ctx);
+  assert.equal(bootRes.status, 'ok');
+  assert.equal(htmlEl.getAttribute('data-ag-translate-chinese'), 'zh-CN');
+
+  // Verify translations
+  assert.equal(txtNewChat.nodeValue, '  新建会话  ');
+  assert.equal(txtSettings.nodeValue, 'Settings', 'Custom empty override must suppress translation');
+  assert.equal(txtCustom.nodeValue, '自定义标签');
+  assert.equal(txtThought.nodeValue, '思考了 12 秒');
+  assert.equal(txtChanged.nodeValue, '3 个文件已更改');
+  assert.equal(txtAppTitle.nodeValue, '应用设置');
+  assert.equal(txtPreventSleep.nodeValue, '阻止休眠');
+  assert.equal(txtKeepMenuDesc.nodeValue, '在关闭所有窗口后，保持应用在菜单栏/托盘中可访问并在后台继续运行。');
+  assert.equal(txtLowerDir.nodeValue, 'apps', 'Lowercase directory name must not be translated via case-insensitive fallback');
+  assert.equal(inputBox.getAttribute('placeholder'), '搜索设置');
+  assert.equal(inputBox.getAttribute('aria-label'), '发送');
+
+  // Verify skipped regions stay untouched
+  assert.equal(txtCode.nodeValue, 'New conversation');
+  assert.equal(txtMd.nodeValue, 'Settings');
+  assert.equal(txtResp.nodeValue, 'Accept all');
+  assert.equal(txtCapsule.nodeValue, 'New conversation');
+  assert.equal(txtEditable.nodeValue, 'Cancel');
+
+  // Verify untranslated collector
+  const untranslated = win.__agTranslateChinese.dumpUntranslated();
+  assert.ok(untranslated.includes('Some Unmapped Panel Header'));
+  assert.ok(!untranslated.includes('Accept all'), 'Skipped planner response must not appear in untranslated dump');
+
+  // Verify refresh restores suppressed key when custom override is removed
+  const refRes = vm.runInContext(refreshExpr, ctx);
+  assert.equal(refRes.refreshed, true);
+  assert.equal(txtSettings.nodeValue, '设置');
+  assert.equal(txtCustom.nodeValue, 'Custom Label');
+
+  // Verify lossless remove restores every node & attribute
+  const rmRes = vm.runInContext(tcBuilder.REMOVE_EXPRESSION, ctx);
+  assert.equal(rmRes.ok, true);
+  assert.ok(rmRes.restoredNodes >= 4);
+  assert.ok(rmRes.restoredAttrs >= 2);
+  assert.equal(txtNewChat.nodeValue, '  New conversation  ');
+  assert.equal(txtSettings.nodeValue, 'Settings');
+  assert.equal(txtThought.nodeValue, 'Thought for 12s');
+  assert.equal(txtChanged.nodeValue, '3 files changed');
+  assert.equal(txtAppTitle.nodeValue, 'Application');
+  assert.equal(txtPreventSleep.nodeValue, 'Prevent sleep');
+  assert.equal(txtKeepMenuDesc.nodeValue, 'Keep the app accessible from the menu bar and running in the background when all windows are closed.');
+  assert.equal(inputBox.getAttribute('placeholder'), 'Search settings');
+  assert.equal(inputBox.getAttribute('aria-label'), 'Send');
+  assert.equal(htmlEl.getAttribute('data-ag-translate-chinese'), null);
+  assert.equal(win.__agTranslateChinese, undefined);
+
+  // Verify both master switches are rendered in the same sidebar Settings panel
+  const { createSidebarHtml } = await import(pathToFileURL(path.join(SIDECAR_DIR, 'sidebar_ui.mjs')).href);
+  const html = createSidebarHtml({ version: '1.0.0' });
+  assert.ok(html.includes('name="translateChineseEnabled"'), 'Sidebar must expose translateChineseEnabled switch');
+  assert.ok(html.includes('name="prismThemeEnabled"'), 'Sidebar must expose prismThemeEnabled switch');
+});
+
+test('8. translate_chinese injector lifecycle unit test with mock CDP and hot custom dict reload', async () => {
+  const { startTranslateChineseInjector } = await import(
+    pathToFileURL(path.join(SIDECAR_DIR, 'translate_chinese_injector.mjs')).href
+  );
+  const tcBuilder = require(path.join(SIDECAR_DIR, 'translate_chinese', 'builder.cjs'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-desktop-tc-test-'));
+  const tmpCustomDict = path.join(tmpDir, 'translate-chinese-custom.json');
+
+  const sentCalls = [];
+  const evalExprs = [];
+  let sessionClosed = false;
+  let enabled = false;
+
+  const mockSession = {
+    async send(method, params) {
+      sentCalls.push({ method, params });
+      if (method === 'Page.addScriptToEvaluateOnNewDocument') {
+        return { identifier: 'tc-script-1' };
+      }
+      if (method === 'Runtime.evaluate') {
+        evalExprs.push(params.expression);
+        return { result: { value: { ok: true } } };
+      }
+      return {};
+    },
+    async evaluate(expr) {
+      evalExprs.push(expr);
+      return { status: 'ok' };
+    },
+    close() {
+      sessionClosed = true;
+    },
+  };
+
+  const mockCdp = {
+    ...themeCdp,
+    readPort: () => 9334,
+    listPages: async () => [
+      { id: 'page-tc-1', title: 'Antigravity', webSocketDebuggerUrl: 'ws://127.0.0.1:9334/devtools/page/1' },
+    ],
+    CdpSession: {
+      connect: async () => {
+        sessionClosed = false;
+        return mockSession;
+      },
+    },
+  };
+
+  const inj = startTranslateChineseInjector({
+    getEnabled: () => enabled,
+    customDictFile: tmpCustomDict,
+    pollMs: 0,
+    cdpImpl: mockCdp,
+  });
+
+  try {
+    // Initially disabled -> does not attach
+    const res0 = await inj.tick();
+    assert.equal(res0.status, 'disabled');
+    assert.equal(inj.getAttachedCount(), 0);
+
+    // Enable -> attaches and injects translate_chinese
+    enabled = true;
+    const res1 = await inj.sync();
+    assert.equal(res1.status, 'attached');
+    assert.equal(inj.getAttachedCount(), 1);
+    assert.ok(sentCalls.some((c) => c.method === 'Page.addScriptToEvaluateOnNewDocument'));
+    assert.ok(evalExprs.some((e) => e.includes('__agTranslateChineseMain')));
+
+    // Write custom dictionary -> next tick broadcasts hot refresh
+    fs.writeFileSync(tmpCustomDict, JSON.stringify({ 'Test Term': '测试词条' }), 'utf8');
+    const prevCount = evalExprs.length;
+    await inj.tick();
+    assert.ok(evalExprs.length > prevCount);
+    assert.ok(evalExprs[evalExprs.length - 1].includes('api.refresh'));
+
+    // Disable -> removes script and restores native UI
+    enabled = false;
+    const res2 = await inj.sync();
+    assert.equal(res2.status, 'disabled');
+    assert.equal(inj.getAttachedCount(), 0);
+    assert.equal(sessionClosed, true);
+    assert.ok(
+      sentCalls.some((c) => c.method === 'Page.removeScriptToEvaluateOnNewDocument' && c.params.identifier === 'tc-script-1')
+    );
+    assert.ok(evalExprs.includes(tcBuilder.REMOVE_EXPRESSION));
+  } finally {
+    await inj.stop({ remove: false });
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
